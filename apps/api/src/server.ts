@@ -12,7 +12,16 @@ dotenv.config();
 const app = express();
 const PORT = process.env.API_PORT || 8080;
 
-app.use(cors());
+import cors from 'cors';
+// ... baaki imports
+
+const app = express();
+
+// CORS ko update karein
+app.use(cors({
+  origin: 'https://supplysphere-web.onrender.com', // Aapka frontend ka URL
+  credentials: true
+}));
 app.use(express.json());
 app.use('/api/work-orders', productionRoutes); 
 
