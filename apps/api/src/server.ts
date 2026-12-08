@@ -3,7 +3,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes';
 import supplierRoutes from './routes/supplierRoutes';
-import itemRoutes from './routes/itemRoutes'; // Naya import
+import itemRoutes from './routes/itemRoutes';
+import poRoutes from './routes/poRoutes'; // Naya import
 
 dotenv.config();
 
@@ -16,7 +17,8 @@ app.use(express.json());
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/suppliers', supplierRoutes);
-app.use('/api/items', itemRoutes); // Naya route
+app.use('/api/items', itemRoutes);
+app.use('/api/purchase-orders', poRoutes); // Naya route
 
 // Health Check
 app.get('/health', (req, res) => {
