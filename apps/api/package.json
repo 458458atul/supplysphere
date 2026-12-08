@@ -4,11 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js",
-    "test": "jest"
-  },
+  "dev": "tsx watch src/server.ts",
+  "build": "tsc",
+  "start": "tsx src/server.ts"
+}
   "keywords": [],
   "author": "",
   "license": "ISC",

@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes';
 import supplierRoutes from './routes/supplierRoutes';
@@ -11,18 +12,13 @@ dotenv.config();
 const app = express();
 const PORT = process.env.API_PORT || 8080;
 
-// Manual CORS Middleware - Sabse reliable tarika
-app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', 'https://supplysphere-web.onrender.com');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
-  next();
-});
+// Standard CORS Setup
+app.use(cors({
+  origin: 'https://supplysphere-web.onrender.com',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 
 app.use(express.json());
 
