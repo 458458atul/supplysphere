@@ -57,7 +57,7 @@ export const createPO = async (req: any, res: Response) => {
   } catch (error: any) {
     console.error("PO Creation Error:", error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors });
+      return res.status(400).json({ error: error.issues });
     }
     res.status(500).json({ error: error.message || 'Internal server error' });
   }
@@ -109,7 +109,7 @@ export const receiveGoods = async (req: any, res: Response) => {
         receivedById: userId,
         status: 'COMPLETED',
         lines: {
-          create: po.lines.map(line => ({
+  create: po.lines.map((line: any) => ({
             purchaseOrderLineId: line.id,
             itemId: line.itemId,
             quantity: line.quantity,

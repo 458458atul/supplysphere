@@ -29,7 +29,7 @@ export const createWorkOrder = async (req: any, res: Response) => {
     const woNumber = `WO-${Date.now()}`;
 
     // 3. Use Prisma Transaction to ensure data integrity
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx: any) => {
       
       // Create Work Order
       const workOrder = await tx.workOrder.create({

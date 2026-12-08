@@ -46,7 +46,7 @@ describe('Production Controller - Over-Allocation Prevention', () => {
     // Mock stock 10, but we need 20
     (prisma.inventoryLedger.aggregate as jest.Mock).mockResolvedValue({ _sum: { quantity: 10 } });
 
-    await createWorkOrder(mockReq, mockRes);
+    await createWorkOrder(mockReq, mockRes as any);
 
     // Expect the 'Insufficient stock' error
     expect(mockRes.status).toHaveBeenCalledWith(500);

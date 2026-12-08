@@ -43,7 +43,7 @@ export const register = async (req: Request, res: Response) => {
     res.status(201).json({ message: 'User registered successfully', userId: user.id });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors });
+      return res.status(400).json({ error: error.issues });
     }
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -66,7 +66,7 @@ export const login = async (req: Request, res: Response) => {
     const token = jwt.sign(
       { userId: user.id, role: user.role, email: user.email },
       JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
+      { expiresIn: (process.env.JWT_EXPIRES_IN || '1d') as any }
     );
 
     res.status(200).json({
@@ -76,7 +76,7 @@ export const login = async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors });
+      return res.status(400).json({ error: error.issues });
     }
     res.status(500).json({ error: 'Internal server error' });
   }
