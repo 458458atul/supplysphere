@@ -12,11 +12,16 @@ dotenv.config();
 const app = express();
 const PORT = process.env.API_PORT || 8080;
 
-// CORS setup - Allow Frontend on Render
+// CORS Setup - Allow Frontend on Render & Localhost
 app.use(cors({
-  origin: 'https://supplysphere-web.onrender.com',
+  origin: [
+    'https://supplysphere-web.onrender.com', 
+    'http://localhost:3000', 
+    'http://localhost:3001'
+  ],
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 app.use(express.json());
@@ -31,6 +36,12 @@ app.use('/api/work-orders', productionRoutes);
 // Health Check
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'OK', message: 'SupplySphere API is running' });
+});
+
+// Global Error Handler (Taaki stack trace expose na ho)
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error(err.stack);
+  res.status(500).json({ error: 'Something went wrong!' });
 });
 
 app.listen(PORT, () => {
