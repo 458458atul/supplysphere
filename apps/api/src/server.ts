@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes';
 import supplierRoutes from './routes/supplierRoutes';
@@ -11,19 +12,13 @@ dotenv.config();
 const app = express();
 const PORT = process.env.API_PORT || 8080;
 
-// Manual CORS Middleware (Sabse pehle lagana zaroori hai)
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', 'https://supplysphere-web.onrender.com');
-  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.header('Access-Control-Allow-Credentials', 'true');
-  
-  // Browser preflight request ko handle karne ke liye
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
-  }
-  next();
-});
+// Standard CORS Setup
+app.use(cors({
+  origin: 'https://supplysphere-web.onrender.com',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 
 app.use(express.json());
 
