@@ -1,0 +1,106 @@
+openapi: 3.0.0
+info:
+  title: SupplySphere API
+  description: Procurement, Warehouse, Production Planning & Quality Management Platform
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api
+    description: Local Development Server
+paths:
+  /auth/login:
+    post:
+      summary: User Login
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, example: "admin@supplysphere.com" }
+                password: { type: string, example: "password123" }
+      responses:
+        '200': { description: Login successful }
+        '401': { description: Invalid credentials }
+  /suppliers:
+    get:
+      summary: Get all suppliers
+      tags: [Suppliers]
+      security:
+        - BearerAuth: []
+      responses:
+        '200': { description: List of suppliers }
+    post:
+      summary: Create a new supplier
+      tags: [Suppliers]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: { type: string, example: "SUP-001" }
+                name: { type: string, example: "Global Tech" }
+                email: { type: string, example: "test@test.com" }
+      responses:
+        '201': { description: Supplier created }
+  /items:
+    get:
+      summary: Get all items
+      tags: [Items]
+      security:
+        - BearerAuth: []
+      responses:
+        '200': { description: List of items }
+    post:
+      summary: Create a new item
+      tags: [Items]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: { type: string, example: "ITEM-001" }
+                name: { type: string, example: "Steel Rod" }
+                type: { type: string, enum: [RAW_MATERIAL, FINISHED_GOOD] }
+                baseUnitId: { type: string, example: "550e8400-e29b-41d4-a716-446655440000" }
+      responses:
+        '201': { description: Item created }
+  /purchase-orders:
+    get:
+      summary: Get all purchase orders
+      tags: [Purchase Orders]
+      security:
+        - BearerAuth: []
+      responses:
+        '200': { description: List of POs }
+    post:
+      summary: Create a new purchase order
+      tags: [Purchase Orders]
+      security:
+        - BearerAuth: []
+      responses:
+        '201': { description: PO created }
+  /work-orders:
+    post:
+      summary: Create Work Order (Capstone Challenge)
+      tags: [Production]
+      security:
+        - BearerAuth: []
+      responses:
+        '201': { description: Work order created and materials reserved }
+        '500': { description: Insufficient stock }
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
