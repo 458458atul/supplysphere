@@ -6,13 +6,12 @@ const itemSchema = z.object({
   code: z.string().min(2),
   name: z.string().min(2),
   type: z.enum(['RAW_MATERIAL', 'FINISHED_GOOD', 'SEMI_FINISHED']),
-  baseUnitId: z.string().uuid(), 
+  baseUnitId: z.string().uuid(),
   reorderPoint: z.number().default(0),
 });
 
 export const createItem = async (req: Request, res: Response) => {
   try {
-    console.log("Incoming Request Body:", req.body); // Debugging ke liye
     const data = itemSchema.parse(req.body);
     
     const existing = await prisma.item.findUnique({ where: { code: data.code } });
@@ -20,11 +19,11 @@ export const createItem = async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Item with this code already exists' });
     }
 
-    const item = await prisma.item.create({ data });
+    // Added 'as any' to fix TypeScript type mismatch
+    const item = await prisma.item.create({ data: data as any });
     res.status(201).json({ message: 'Item created successfully', item });
   } catch (error: any) {
-    console.error("Item Creation Error:", error); // Terminal mein exact error dikhayega
-    
+    console.error("Item Creation Error:", error);
     if (error instanceof z.ZodError) {
       return res.status(400).json({ error: error.issues });
     }

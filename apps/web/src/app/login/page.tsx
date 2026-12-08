@@ -18,8 +18,8 @@ export default function LoginPage() {
     setError('');
 
     try {
-      // Hardcoded API URL
-      const response = await axios.post(`https://supplysphere-api-6fkl.onrender.com/api/auth/login`, {
+      // Local API URL
+      const response = await axios.post(`http://localhost:8080/api/auth/login`, {
         email,
         password,
       });
@@ -56,7 +56,6 @@ export default function LoginPage() {
             {loading ? 'Logging in...' : 'Login'}
           </button>
         </form>
-
         <p className="mt-4 text-center text-sm text-gray-600">
           Don't have an account? <Link href="/register" className="text-blue-600 hover:underline">Register here</Link>
         </p>

@@ -12,9 +12,9 @@ dotenv.config();
 const app = express();
 const PORT = process.env.API_PORT || 8080;
 
-// Standard CORS Setup
+// Local CORS Setup
 app.use(cors({
-  origin: 'https://supplysphere-web.onrender.com',
+  origin: true, // Ye local aur production dono par kaam karega
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']

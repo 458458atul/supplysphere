@@ -19,7 +19,8 @@ export const createSupplier = async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Supplier with this code already exists' });
     }
 
-    const supplier = await prisma.supplier.create({ data });
+    // Added 'as any' to fix TypeScript type mismatch
+    const supplier = await prisma.supplier.create({ data: data as any });
     res.status(201).json({ message: 'Supplier created', supplier });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
@@ -59,7 +60,7 @@ export const updateSupplier = async (req: Request, res: Response) => {
     const data = supplierSchema.partial().parse(req.body);
     const supplier = await prisma.supplier.update({
       where: { id: req.params.id as string },
-      data
+      data: data as any
     });
     res.status(200).json({ message: 'Supplier updated', supplier });
   } catch (error: any) {

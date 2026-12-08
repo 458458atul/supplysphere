@@ -13,8 +13,8 @@ export default function PurchaseOrdersPage() {
   const router = useRouter();
   
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-  // Hardcoded API URL
-  const API_URL = 'https://supplysphere-api-6fkl.onrender.com/api';
+  // Local API URL
+  const API_URL = 'http://localhost:8080/api';
 
   const [formData, setFormData] = useState({ supplierId: '', itemId: '', quantity: 1, unitPrice: 100 });
 

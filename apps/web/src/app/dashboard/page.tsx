@@ -18,8 +18,8 @@ export default function DashboardPage() {
   const [itemForm, setItemForm] = useState({ code: '', name: '', type: 'RAW_MATERIAL' });
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-  // Hardcoded API URL
-  const API_URL = 'https://supplysphere-api-6fkl.onrender.com/api';
+  // Local API URL
+  const API_URL = 'http://localhost:8080/api';
 
   const fetchData = async () => {
     if (!token) return;
@@ -127,7 +127,6 @@ export default function DashboardPage() {
         </div>
 
         <div className="px-4 py-6 sm:px-0 grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Suppliers Section */}
           <div className="bg-white shadow rounded-lg">
             <div className="px-4 py-5 border-b border-gray-200 flex justify-between items-center">
               <h3 className="text-lg font-medium text-gray-900">Suppliers</h3>
@@ -137,7 +136,6 @@ export default function DashboardPage() {
                 </button>
               )}
             </div>
-            
             {showSupplierForm && canManageSuppliers && (
               <form onSubmit={submitSupplier} className="p-4 bg-gray-50 border-b border-gray-200 space-y-2">
                 <input type="text" placeholder="Code (e.g. SUP-002)" required className="w-full p-2 border rounded text-sm" value={supplierForm.code} onChange={e => setSupplierForm({...supplierForm, code: e.target.value})} />
@@ -146,7 +144,6 @@ export default function DashboardPage() {
                 <button type="submit" className="bg-green-600 text-white px-4 py-1 rounded text-sm">Save</button>
               </form>
             )}
-
             <ul className="divide-y divide-gray-200 p-4">
               {loading ? <p>Loading...</p> : suppliers.map(sup => (
                 <li key={sup.id} className="py-2 flex justify-between items-center">
@@ -162,7 +159,6 @@ export default function DashboardPage() {
             </ul>
           </div>
 
-          {/* Items Section */}
           <div className="bg-white shadow rounded-lg">
             <div className="px-4 py-5 border-b border-gray-200 flex justify-between items-center">
               <h3 className="text-lg font-medium text-gray-900">Inventory Items</h3>
@@ -172,7 +168,6 @@ export default function DashboardPage() {
                 </button>
               )}
             </div>
-
             {showItemForm && canManageItems && (
               <form onSubmit={submitItem} className="p-4 bg-gray-50 border-b border-gray-200 space-y-2">
                 <input type="text" placeholder="Code (e.g. ITEM-002)" required className="w-full p-2 border rounded text-sm" value={itemForm.code} onChange={e => setItemForm({...itemForm, code: e.target.value})} />
@@ -184,7 +179,6 @@ export default function DashboardPage() {
                 <button type="submit" className="bg-green-600 text-white px-4 py-1 rounded text-sm">Save</button>
               </form>
             )}
-
             <ul className="divide-y divide-gray-200 p-4">
               {loading ? <p>Loading...</p> : items.map(item => (
                 <li key={item.id} className="py-2 flex justify-between items-center">
