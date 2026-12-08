@@ -1,5 +1,4 @@
 import express from 'express';
-import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes';
 import supplierRoutes from './routes/supplierRoutes';
@@ -12,17 +11,19 @@ dotenv.config();
 const app = express();
 const PORT = process.env.API_PORT || 8080;
 
-// CORS Setup - Allow Frontend on Render & Localhost
-app.use(cors({
-  origin: [
-    'https://supplysphere-web.onrender.com', 
-    'http://localhost:3000', 
-    'http://localhost:3001'
-  ],
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
+// Manual CORS Middleware (Sabse pehle lagana zaroori hai)
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', 'https://supplysphere-web.onrender.com');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.header('Access-Control-Allow-Credentials', 'true');
+  
+  // Browser preflight request ko handle karne ke liye
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
 
 app.use(express.json());
 
@@ -36,12 +37,6 @@ app.use('/api/work-orders', productionRoutes);
 // Health Check
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'OK', message: 'SupplySphere API is running' });
-});
-
-// Global Error Handler (Taaki stack trace expose na ho)
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error(err.stack);
-  res.status(500).json({ error: 'Something went wrong!' });
 });
 
 app.listen(PORT, () => {
