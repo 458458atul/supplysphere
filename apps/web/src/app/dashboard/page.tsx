@@ -86,7 +86,25 @@ export default function DashboardPage() {
     }
   };
 
+  // Delete functions (Sirf Admin ke liye)
+  const deleteSupplier = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this supplier?')) return;
+    try {
+      await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/suppliers/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      fetchData();
+    } catch (err: any) {
+      alert(err.response?.data?.error || 'Failed to delete supplier');
+    }
+  };
+
   if (!user) return <div className="p-8 text-center">Loading...</div>;
+
+  // Role Based Access Logic
+  const canManageSuppliers = ['ADMIN', 'PROCUREMENT'].includes(user.role);
+  const canManageItems = ['ADMIN', 'WAREHOUSE'].includes(user.role);
+  const isAdmin = user.role === 'ADMIN';
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -95,7 +113,7 @@ export default function DashboardPage() {
           <div className="flex justify-between h-16 items-center">
             <h1 className="text-xl font-bold text-gray-800">SupplySphere</h1>
             <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-600">Welcome, {user.fullName}</span>
+              <span className="text-sm text-gray-600">Welcome, {user.fullName} ({user.role})</span>
               <button onClick={handleLogout} className="text-sm text-red-600 font-medium">Logout</button>
             </div>
           </div>
@@ -103,8 +121,7 @@ export default function DashboardPage() {
       </nav>
 
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        {/* Navigation Button to Purchase Orders */}
-        <div className="mb-6 px-4 sm:px-0">
+        <div className="mb-6 px-4 sm:px-0 flex gap-4">
           <button 
             onClick={() => router.push('/purchase-orders')}
             className="bg-indigo-600 text-white px-6 py-2 rounded shadow hover:bg-indigo-700 font-medium"
@@ -119,15 +136,17 @@ export default function DashboardPage() {
           <div className="bg-white shadow rounded-lg">
             <div className="px-4 py-5 border-b border-gray-200 flex justify-between items-center">
               <h3 className="text-lg font-medium text-gray-900">Suppliers</h3>
-              <button 
-                onClick={() => setShowSupplierForm(!showSupplierForm)}
-                className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
-              >
-                + Add Supplier
-              </button>
+              {canManageSuppliers && (
+                <button 
+                  onClick={() => setShowSupplierForm(!showSupplierForm)}
+                  className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
+                >
+                  + Add Supplier
+                </button>
+              )}
             </div>
             
-            {showSupplierForm && (
+            {showSupplierForm && canManageSuppliers && (
               <form onSubmit={submitSupplier} className="p-4 bg-gray-50 border-b border-gray-200 space-y-2">
                 <input type="text" placeholder="Code (e.g. SUP-002)" required className="w-full p-2 border rounded text-sm"
                   value={supplierForm.code} onChange={e => setSupplierForm({...supplierForm, code: e.target.value})} />
@@ -141,9 +160,14 @@ export default function DashboardPage() {
 
             <ul className="divide-y divide-gray-200 p-4">
               {loading ? <p>Loading...</p> : suppliers.map(sup => (
-                <li key={sup.id} className="py-2 flex justify-between">
-                  <span className="font-semibold">{sup.name}</span>
-                  <span className="text-gray-500 text-sm">{sup.code}</span>
+                <li key={sup.id} className="py-2 flex justify-between items-center">
+                  <div>
+                    <span className="font-semibold block">{sup.name}</span>
+                    <span className="text-gray-500 text-xs">{sup.code}</span>
+                  </div>
+                  {isAdmin && (
+                    <button onClick={() => deleteSupplier(sup.id)} className="text-red-500 text-sm hover:underline">Remove</button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -153,15 +177,17 @@ export default function DashboardPage() {
           <div className="bg-white shadow rounded-lg">
             <div className="px-4 py-5 border-b border-gray-200 flex justify-between items-center">
               <h3 className="text-lg font-medium text-gray-900">Inventory Items</h3>
-              <button 
-                onClick={() => setShowItemForm(!showItemForm)}
-                className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
-              >
-                + Add Item
-              </button>
+              {canManageItems && (
+                <button 
+                  onClick={() => setShowItemForm(!showItemForm)}
+                  className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
+                >
+                  + Add Item
+                </button>
+              )}
             </div>
 
-            {showItemForm && (
+            {showItemForm && canManageItems && (
               <form onSubmit={submitItem} className="p-4 bg-gray-50 border-b border-gray-200 space-y-2">
                 <input type="text" placeholder="Code (e.g. ITEM-002)" required className="w-full p-2 border rounded text-sm"
                   value={itemForm.code} onChange={e => setItemForm({...itemForm, code: e.target.value})} />
@@ -178,9 +204,11 @@ export default function DashboardPage() {
 
             <ul className="divide-y divide-gray-200 p-4">
               {loading ? <p>Loading...</p> : items.map(item => (
-                <li key={item.id} className="py-2 flex justify-between">
-                  <span className="font-semibold">{item.name}</span>
-                  <span className="text-gray-500 text-sm">{item.code}</span>
+                <li key={item.id} className="py-2 flex justify-between items-center">
+                  <div>
+                    <span className="font-semibold block">{item.name}</span>
+                    <span className="text-gray-500 text-xs">{item.code}</span>
+                  </div>
                 </li>
               ))}
             </ul>
