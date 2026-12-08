@@ -10,7 +10,7 @@ export default function RegisterPage() {
     email: '',
     password: '',
     fullName: '',
-    role: 'PROCUREMENT', // Default role
+    role: 'PROCUREMENT',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -22,7 +22,8 @@ export default function RegisterPage() {
     setError('');
 
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/register`, formData);
+      // Hardcoded API URL for Production
+      await axios.post(`https://supplysphere-api-6fkl.onrender.com/api/auth/register`, formData);
       alert('Registration successful! Please login.');
       router.push('/login');
     } catch (err: any) {

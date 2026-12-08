@@ -13,23 +13,19 @@ export default function PurchaseOrdersPage() {
   const router = useRouter();
   
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+  // Hardcoded API URL
+  const API_URL = 'https://supplysphere-api-6fkl.onrender.com/api';
 
-  // Form State
-  const [formData, setFormData] = useState({
-    supplierId: '',
-    itemId: '',
-    quantity: 1,
-    unitPrice: 100,
-  });
+  const [formData, setFormData] = useState({ supplierId: '', itemId: '', quantity: 1, unitPrice: 100 });
 
   const fetchData = async () => {
     if (!token) return;
     try {
       const config = { headers: { Authorization: `Bearer ${token}` } };
       const [supRes, itemRes, poRes] = await Promise.all([
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/suppliers`, config),
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/items`, config),
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/purchase-orders`, config)
+        axios.get(`${API_URL}/suppliers`, config),
+        axios.get(`${API_URL}/items`, config),
+        axios.get(`${API_URL}/purchase-orders`, config)
       ]);
       setSuppliers(supRes.data);
       setItems(itemRes.data);
@@ -63,7 +59,6 @@ export default function PurchaseOrdersPage() {
 
     try {
       const config = { headers: { Authorization: `Bearer ${token}` } };
-      
       const payload = {
         supplierId: formData.supplierId,
         plantId: '550e8400-e29b-41d4-a716-446655440001', 
@@ -76,7 +71,7 @@ export default function PurchaseOrdersPage() {
         }]
       };
 
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/purchase-orders`, payload, config);
+      await axios.post(`${API_URL}/purchase-orders`, payload, config);
       alert('Purchase Order Created Successfully!');
       fetchData(); 
     } catch (err: any) {
@@ -102,48 +97,35 @@ export default function PurchaseOrdersPage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          {/* Create PO Form */}
           <div className="bg-white p-6 rounded-lg shadow h-fit">
             <h2 className="text-lg font-bold mb-4">Create New PO</h2>
             <form onSubmit={createPO} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-1">Supplier</label>
-                <select required className="w-full p-2 border rounded"
-                  value={formData.supplierId} onChange={e => setFormData({...formData, supplierId: e.target.value})}>
+                <select required className="w-full p-2 border rounded" value={formData.supplierId} onChange={e => setFormData({...formData, supplierId: e.target.value})}>
                   <option value="">Select Supplier</option>
                   {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </div>
-
               <div>
                 <label className="block text-sm font-medium mb-1">Item</label>
-                <select required className="w-full p-2 border rounded"
-                  value={formData.itemId} onChange={e => setFormData({...formData, itemId: e.target.value})}>
+                <select required className="w-full p-2 border rounded" value={formData.itemId} onChange={e => setFormData({...formData, itemId: e.target.value})}>
                   <option value="">Select Item</option>
                   {items.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
                 </select>
               </div>
-
               <div>
                 <label className="block text-sm font-medium mb-1">Quantity</label>
-                <input type="number" required min="1" className="w-full p-2 border rounded"
-                  value={formData.quantity} onChange={e => setFormData({...formData, quantity: Number(e.target.value)})} />
+                <input type="number" required min="1" className="w-full p-2 border rounded" value={formData.quantity} onChange={e => setFormData({...formData, quantity: Number(e.target.value)})} />
               </div>
-
               <div>
                 <label className="block text-sm font-medium mb-1">Unit Price (₹)</label>
-                <input type="number" required min="1" className="w-full p-2 border rounded"
-                  value={formData.unitPrice} onChange={e => setFormData({...formData, unitPrice: Number(e.target.value)})} />
+                <input type="number" required min="1" className="w-full p-2 border rounded" value={formData.unitPrice} onChange={e => setFormData({...formData, unitPrice: Number(e.target.value)})} />
               </div>
-
-              <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
-                Create PO
-              </button>
+              <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Create PO</button>
             </form>
           </div>
 
-          {/* PO List */}
           <div className="md:col-span-2 bg-white p-6 rounded-lg shadow">
             <h2 className="text-lg font-bold mb-4">Existing Purchase Orders</h2>
             {loading ? <p>Loading...</p> : pos.length === 0 ? <p className="text-gray-500">No POs found.</p> : (
@@ -164,9 +146,7 @@ export default function PurchaseOrdersPage() {
                         <td className="px-4 py-2 text-sm text-gray-500">{po.supplier?.name}</td>
                         <td className="px-4 py-2 text-sm text-gray-500">₹{po.totalAmount}</td>
                         <td className="px-4 py-2 text-sm">
-                          <span className={`px-2 py-1 rounded text-xs font-medium ${
-                            po.status === 'RECEIVED' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-                          }`}>
+                          <span className={`px-2 py-1 rounded text-xs font-medium ${po.status === 'RECEIVED' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
                             {po.status}
                           </span>
                         </td>
@@ -177,7 +157,6 @@ export default function PurchaseOrdersPage() {
               </div>
             )}
           </div>
-
         </div>
       </main>
     </div>
