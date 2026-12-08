@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes';
 import supplierRoutes from './routes/supplierRoutes';
 import itemRoutes from './routes/itemRoutes';
-import poRoutes from './routes/poRoutes'; // Naya import
+import poRoutes from './routes/poRoutes';
 import productionRoutes from './routes/productionRoutes';
 
 dotenv.config();
@@ -12,24 +12,21 @@ dotenv.config();
 const app = express();
 const PORT = process.env.API_PORT || 8080;
 
-import cors from 'cors';
-// ... baaki imports
-
-const app = express();
-
-// CORS ko update karein
+// CORS setup - Allow Frontend on Render
 app.use(cors({
-  origin: 'https://supplysphere-web.onrender.com', // Aapka frontend ka URL
-  credentials: true
+  origin: 'https://supplysphere-web.onrender.com',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
 }));
+
 app.use(express.json());
-app.use('/api/work-orders', productionRoutes); 
 
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/suppliers', supplierRoutes);
 app.use('/api/items', itemRoutes);
-app.use('/api/purchase-orders', poRoutes); // Naya route
+app.use('/api/purchase-orders', poRoutes);
+app.use('/api/work-orders', productionRoutes);
 
 // Health Check
 app.get('/health', (req, res) => {
