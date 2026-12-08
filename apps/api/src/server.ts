@@ -12,7 +12,7 @@ dotenv.config();
 const app = express();
 const PORT = process.env.API_PORT || 8080;
 
-// Standard CORS Setup
+// Correct CORS Configuration
 app.use(cors({
   origin: 'https://supplysphere-web.onrender.com',
   credentials: true,
