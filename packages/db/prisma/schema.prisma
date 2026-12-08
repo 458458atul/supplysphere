@@ -1,0 +1,339 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  
+}
+
+// ==================== USERS & AUTH ====================
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  role         String   // ADMIN, PROCUREMENT, WAREHOUSE, PRODUCTION, QUALITY, FINANCE
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  purchaseOrders       PurchaseOrder[]
+  goodsReceipts        GoodsReceipt[]
+  inventoryLedgers     InventoryLedger[]
+  workOrders           WorkOrder[]
+  qualityInspections   QualityInspection[]
+  
+  @@map("users")
+}
+
+// ==================== MASTER DATA ====================
+
+model Plant {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  location  String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  warehouses    Warehouse[]
+  purchaseOrders PurchaseOrder[]
+  workOrders    WorkOrder[]
+
+  @@map("plants")
+}
+
+model Warehouse {
+  id        String   @id @default(uuid())
+  plantId   String
+  code      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  plant         Plant          @relation(fields: [plantId], references: [id])
+  bins          Bin[]
+  goodsReceipts GoodsReceipt[]
+  inventoryLedgers InventoryLedger[]
+
+  @@map("warehouses")
+}
+
+model Bin {
+  id          String   @id @default(uuid())
+  warehouseId String
+  code        String
+  name        String?
+  isActive    Boolean  @default(true)
+
+  warehouse        Warehouse         @relation(fields: [warehouseId], references: [id])
+  goodsReceiptLines GoodsReceiptLine[]
+  inventoryLedgers  InventoryLedger[]
+
+  @@map("bins")
+}
+
+model Unit {
+  id               String  @id @default(uuid())
+  code             String  @unique // KG, PCS, LTR
+  name             String
+  baseUnitId       String?
+  conversionFactor Float   @default(1.0)
+
+  baseUnit        Unit?         @relation("UnitConversion", fields: [baseUnitId], references: [id])
+  derivedUnits    Unit[]        @relation("UnitConversion")
+  items           Item[]
+  poLines         PurchaseOrderLine[]
+  grnLines        GoodsReceiptLine[]
+  bomLines        BomLine[]
+
+  @@map("units")
+}
+
+model Item {
+  id            String   @id @default(uuid())
+  code          String   @unique
+  name          String
+  type          String   // RAW_MATERIAL, FINISHED_GOOD, SEMI_FINISHED
+  baseUnitId    String
+  reorderPoint  Float    @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  baseUnit        Unit        @relation(fields: [baseUnitId], references: [id])
+  poLines         PurchaseOrderLine[]
+  grnLines        GoodsReceiptLine[]
+  inventoryLedgers InventoryLedger[]
+  boms            Bom[]
+  bomComponents   BomLine[]
+  workOrders      WorkOrder[]
+  reservations    MaterialReservation[]
+  productionBatches ProductionBatch[]
+
+  @@map("items")
+}
+
+model Supplier {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  email     String?
+  phone     String?
+  address   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  purchaseOrders PurchaseOrder[]
+
+  @@map("suppliers")
+}
+
+// ==================== PROCUREMENT ====================
+
+model PurchaseOrder {
+  id           String   @id @default(uuid())
+  poNumber     String   @unique
+  supplierId   String
+  plantId      String
+  status       String   // DRAFT, SUBMITTED, APPROVED, RECEIVED, CLOSED
+  expectedDate DateTime?
+  totalAmount  Float    @default(0)
+  createdById  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  supplier   Supplier            @relation(fields: [supplierId], references: [id])
+  plant      Plant               @relation(fields: [plantId], references: [id])
+  createdBy  User                @relation(fields: [createdById], references: [id])
+  lines      PurchaseOrderLine[]
+  goodsReceipts GoodsReceipt[]
+
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+  id              String  @id @default(uuid())
+  purchaseOrderId String
+  itemId          String
+  quantity        Float
+  unitId          String
+  unitPrice       Float
+  receivedQuantity Float  @default(0)
+
+  purchaseOrder PurchaseOrder  @relation(fields: [purchaseOrderId], references: [id])
+  item          Item           @relation(fields: [itemId], references: [id])
+  unit          Unit           @relation(fields: [unitId], references: [id])
+  grnLines      GoodsReceiptLine[]
+
+  @@map("purchase_order_lines")
+}
+
+model GoodsReceipt {
+  id              String   @id @default(uuid())
+  grnNumber       String   @unique
+  purchaseOrderId String
+  warehouseId     String
+  receivedById    String
+  receivedAt      DateTime @default(now())
+  status          String   // DRAFT, COMPLETED
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  warehouse     Warehouse     @relation(fields: [warehouseId], references: [id])
+  receivedBy    User          @relation(fields: [receivedById], references: [id])
+  lines         GoodsReceiptLine[]
+
+  @@map("goods_receipts")
+}
+
+model GoodsReceiptLine {
+  id                String  @id @default(uuid())
+  goodsReceiptId    String
+  purchaseOrderLineId String
+  itemId            String
+  quantity          Float
+  unitId            String
+  batchNumber       String?
+  binId             String?
+
+  goodsReceipt    GoodsReceipt      @relation(fields: [goodsReceiptId], references: [id])
+  purchaseOrderLine PurchaseOrderLine @relation(fields: [purchaseOrderLineId], references: [id])
+  item            Item              @relation(fields: [itemId], references: [id])
+  unit            Unit              @relation(fields: [unitId], references: [id])
+  bin             Bin?              @relation(fields: [binId], references: [id])
+
+  @@map("goods_receipt_lines")
+}
+
+// ==================== INVENTORY ====================
+
+model InventoryLedger {
+  id            String   @id @default(uuid())
+  itemId        String
+  warehouseId   String
+  binId         String?
+  batchNumber   String?
+  movementType  String   // RECEIPT, ISSUE, ADJUSTMENT, PRODUCTION_OUTPUT, RESERVATION
+  quantity      Float    // positive = in, negative = out
+  referenceType String?
+  referenceId   String?
+  createdById   String
+  createdAt     DateTime @default(now())
+
+  item        Item      @relation(fields: [itemId], references: [id])
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  bin         Bin?      @relation(fields: [binId], references: [id])
+  createdBy   User      @relation(fields: [createdById], references: [id])
+
+  @@map("inventory_ledgers")
+}
+
+// ==================== PRODUCTION ====================
+
+model Bom {
+  id            String   @id @default(uuid())
+  itemId        String
+  version       Int
+  status        String   // DRAFT, ACTIVE, ARCHIVED
+  effectiveFrom DateTime @default(now())
+  effectiveTo   DateTime?
+  createdAt     DateTime @default(now())
+
+  item      Item           @relation(fields: [itemId], references: [id])
+  lines     BomLine[]
+  workOrders WorkOrder[]
+
+  @@unique([itemId, version])
+  @@map("boms")
+}
+
+model BomLine {
+  id              String  @id @default(uuid())
+  bomId           String
+  componentItemId String
+  quantity        Float
+  unitId          String
+  scrapPercentage Float   @default(0)
+
+  bom           Bom  @relation(fields: [bomId], references: [id])
+  componentItem Item @relation(fields: [componentItemId], references: [id])
+  unit          Unit @relation(fields: [unitId], references: [id])
+
+  @@map("bom_lines")
+}
+
+model WorkOrder {
+  id              String   @id @default(uuid())
+  woNumber        String   @unique
+  plantId         String
+  itemId          String
+  bomId           String
+  quantityPlanned Float
+  quantityProduced Float  @default(0)
+  status          String   // DRAFT, RELEASED, IN_PROGRESS, COMPLETED, CANCELLED
+  plannedStart    DateTime?
+  plannedEnd      DateTime?
+  createdById     String
+  createdAt       DateTime @default(now())
+
+  plant         Plant      @relation(fields: [plantId], references: [id])
+  item          Item       @relation(fields: [itemId], references: [id])
+  bom           Bom        @relation(fields: [bomId], references: [id])
+  createdBy     User       @relation(fields: [createdById], references: [id])
+  reservations  MaterialReservation[]
+  batches       ProductionBatch[]
+
+  @@map("work_orders")
+}
+
+model MaterialReservation {
+  id               String   @id @default(uuid())
+  workOrderId      String
+  itemId           String
+  warehouseId      String // Not linked to Warehouse model directly to keep it simple, but can be added
+  quantityReserved Float
+  quantityConsumed Float    @default(0)
+  status           String   // ACTIVE, CONSUMED, RELEASED
+  createdAt        DateTime @default(now())
+
+  workOrder WorkOrder @relation(fields: [workOrderId], references: [id])
+  item      Item      @relation(fields: [itemId], references: [id])
+
+  @@map("material_reservations")
+}
+
+model ProductionBatch {
+  id          String   @id @default(uuid())
+  workOrderId String
+  batchNumber String   @unique
+  itemId      String
+  quantity    Float
+  status      String   // IN_PROGRESS, COMPLETED, ON_HOLD, RELEASED
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+
+  workOrder      WorkOrder          @relation(fields: [workOrderId], references: [id])
+  item           Item               @relation(fields: [itemId], references: [id])
+  qualityInspections QualityInspection[]
+
+  @@map("production_batches")
+}
+
+// ==================== QUALITY ====================
+
+model QualityInspection {
+  id           String   @id @default(uuid())
+  batchId      String
+  inspectorId  String
+  status       String   // PENDING, PASSED, FAILED, ON_HOLD
+  inspectedAt  DateTime?
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  batch     ProductionBatch @relation(fields: [batchId], references: [id])
+  inspector User            @relation(fields: [inspectorId], references: [id])
+
+  @@map("quality_inspections")
+}
