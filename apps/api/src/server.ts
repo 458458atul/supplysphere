@@ -5,6 +5,7 @@ import authRoutes from './routes/authRoutes';
 import supplierRoutes from './routes/supplierRoutes';
 import itemRoutes from './routes/itemRoutes';
 import poRoutes from './routes/poRoutes'; // Naya import
+import productionRoutes from './routes/productionRoutes';
 
 dotenv.config();
 
@@ -13,6 +14,7 @@ const PORT = process.env.API_PORT || 8080;
 
 app.use(cors());
 app.use(express.json());
+app.use('/api/work-orders', productionRoutes); 
 
 // Routes
 app.use('/api/auth', authRoutes);
